@@ -1,0 +1,66 @@
+name: Batch diario de predicciones
+
+on:
+  schedule:
+    - cron: "0 11 * * *"   # 11:00 UTC = 6:00 a. m. en Lima (UTC-5)
+  workflow_dispatch:
+    inputs:
+      fecha:
+        description: "Fecha a procesar (AAAA-MM-DD). Vacío = hoy"
+        required: false
+      dias_backfill:
+        description: "Regenerar el histórico de los últimos N días (0 = no)"
+        required: false
+        default: "0"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: batch-diario
+  cancel-in-progress: false
+
+jobs:
+  predecir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      COFFEETIME_SALT: ${{ secrets.COFFEETIME_SALT }}
+      TZ: America/Lima
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt pytest
+
+      - name: Pruebas del pipeline
+        run: pytest -q
+
+      - name: Regenerar histórico (opcional)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.dias_backfill != '0' && inputs.dias_backfill != '' }}
+        run: |
+          rm -rf data/historico
+          python -m src.backfill --dias ${{ inputs.dias_backfill }}
+
+      - name: Ejecutar predicción batch
+        if: ${{ github.event_name == 'schedule' || inputs.dias_backfill == '0' || inputs.dias_backfill == '' }}
+        run: |
+          if [ -n "${{ inputs.fecha }}" ]; then
+            python -m src.predict_batch --fecha "${{ inputs.fecha }}"
+          else
+            python -m src.predict_batch
+          fi
+
+      - name: Guardar histórico en el repositorio
+        if: always()
+        run: |
+          git config user.name "coffeetime-bot"
+          git config user.email "coffeetime-bot@users.noreply.github.com"
+          git add data/historico
+          git diff --cached --quiet || git commit -m "Batch $(date +%F): predicciones y monitoreo"
+          git push
