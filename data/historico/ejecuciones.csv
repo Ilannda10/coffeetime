@@ -42,3 +42,4 @@ fecha,inicio,estado,mensaje,version_modelo,registros_entrada,registros_validos,r
 2026-12-10,2026-12-10 23:00:56,ALERTA,drift en ['canal_compra'],rf-v1.0.0,10000,9970,30,0.3,24.4,243268.56,0.5,2026-12-10 23:00:57,False,4.745
 2026-12-11,2026-12-11 22:53:16,ALERTA,drift en ['canal_compra'],rf-v1.0.0,10000,9970,30,0.3,24.5,244226.62,0.4,2026-12-11 22:53:17,False,4.781
 2026-12-12,2026-12-12 21:30:43,ALERTA,drift en ['canal_compra'],rf-v1.0.0,10000,9970,30,0.3,24.6,245236.87,0.3,2026-12-12 21:30:44,False,4.687
+2026-12-13,2026-12-13 21:17:00,ALERTA,drift en ['canal_compra'],rf-v1.0.0,10000,9970,30,0.3,24.49,244142.18,0.4,2026-12-13 21:17:00,False,4.724
